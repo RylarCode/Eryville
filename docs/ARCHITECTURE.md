@@ -2,6 +2,8 @@
 
 A 2D city-building / gacha game (Unity 6, URP, new Input System). Everything below is as of branch `first-cleanup`.
 
+**New here? Start with `docs/PROJECT_TOUR.md`**: the scenes and what is on each object, how templates (ScriptableObjects) become live things, how each system works, the Eryville editor menu, and every script with its key functions. This page is the shorter map.
+
 ## 1. The big picture
 
 ```
