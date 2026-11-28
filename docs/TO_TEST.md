@@ -4,6 +4,12 @@ Things built in the cloud (headless tests only, never seen in Unity) that need a
 
 Before starting: pull the branch `first-cleanup`, let Unity import (no restart needed), stop Play mode before scripts recompile. If Unity re-saves any of the hand-written assets, commit those changes.
 
+## 000. Manager tidy-up (2026-11-28)
+
+- [ ] Everything still starts as before: title → game, the story's welcome chapter, quests, loading a save (the code-started services now start from one place, `GameBootstrap`).
+- [ ] **Eryville > Check Scene** with GameScene open says all 16 managers are there exactly once.
+- [ ] Cheats > Tools shows a line "Started in code: StoryManager, QuestManager, GameSession. Added next to owners: ...".
+
 ## 00. The new main screen (from your sketches, 2026-11-21): please look at all of this
 
 **Note: the older items below mention the bottom bar buttons (Build, Hire, Town, Recruit, Story, Quests), the View and Menu buttons. They are now: the Book's tabs (Buildings, Hire, Characters = the Town list, Recruit, Story, Quests, Notifications), "View" inside Settings, and the Settings button.**

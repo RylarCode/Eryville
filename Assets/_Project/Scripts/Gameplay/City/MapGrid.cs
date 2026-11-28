@@ -65,7 +65,7 @@ public class MapGrid : MonoBehaviour
         instance = this;
         quitting = false;
         ComputeBounds();
-        if (GetComponent<MapRegions>() == null) gameObject.AddComponent<MapRegions>(); // the hand-drawn regions (none without Resources/Regions)
+        GameBootstrap.Ensure<MapRegions>(gameObject); // the hand-drawn regions (none without Resources/Regions)
     }
 
     private void OnApplicationQuit()

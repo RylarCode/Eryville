@@ -31,8 +31,8 @@ public class QuestManager : MonoBehaviour
 
     public IReadOnlyList<Quest> Quests => quests;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
+    // Started by GameBootstrap (see there for how every manager comes to exist)
+    public static void EnsureExists()
     {
         if (Instance != null) return;
         GameObject go = new GameObject("QuestManager");

@@ -704,6 +704,31 @@ public static class MapTests
         T.Check(distinct, "thirty new colours are all different from each other and from the existing regions");
     }
 
+    public static void Bootstrapping()
+    {
+        T.Section("helpers next to their owners");
+        Town t = Town.Build();
+        T.Check(GameBootstrap.Added.Any(a => a.StartsWith("CityView")) && GameBootstrap.Added.Any(a => a.StartsWith("HungerSystem")) && GameBootstrap.Added.Any(a => a.StartsWith("DayNightCycle")) && GameBootstrap.Added.Any(a => a.StartsWith("MapRegions")) && GameBootstrap.Added.Any(a => a.StartsWith("ClearingManager")), "the helpers were added through Ensure: " + string.Join(", ", GameBootstrap.Added));
+        int before = GameBootstrap.Added.Count;
+        GameObject host = new GameObject("Host");
+        HungerSystem first = GameBootstrap.Ensure<HungerSystem>(host);
+        T.Check(first != null && GameBootstrap.Ensure<HungerSystem>(host) == first && GameBootstrap.Added.Count == before + 1, "Ensure adds a helper once and then returns the same one");
+
+        T.Section("services started in code");
+        T.Check(StoryManager.Instance == null && QuestManager.Instance == null && GameSession.Instance == null, "(none yet in a fresh town)");
+        GameBootstrap.StartServicesNow();
+        T.Check(StoryManager.Instance != null && QuestManager.Instance != null && GameSession.Instance != null, "starting the services makes the story, quests and session");
+        StoryManager story = StoryManager.Instance;
+        GameBootstrap.StartServicesNow();
+        T.Check(StoryManager.Instance == story && GameBootstrap.Services().All(s => s.Value), "starting them again changes nothing (one of each)");
+        T.Check(GameBootstrap.Describe().Contains("StoryManager") && GameBootstrap.Describe().Contains("CityView"), "Describe lists them: " + GameBootstrap.Describe());
+
+        T.Section("checking a scene");
+        T.Check(GameBootstrap.SceneProblems(type => 1).Count == 0, "one of each is fine");
+        var problems = GameBootstrap.SceneProblems(type => type == typeof(MapGrid) ? 0 : type == typeof(UIManager) ? 2 : 1);
+        T.Check(problems.Count == 2 && problems.Any(p => p.StartsWith("MapGrid is missing")) && problems.Any(p => p.StartsWith("UIManager is in the scene 2 times")), "a missing and a doubled manager are reported: " + string.Join(" | ", problems));
+    }
+
     public static void SavingTheMap()
     {
         Town t = Town.Build();

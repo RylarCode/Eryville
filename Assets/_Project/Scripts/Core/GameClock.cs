@@ -95,7 +95,7 @@ public class GameClock : MonoBehaviour
             return;
         }
         Instance = this;
-        if (GetComponent<DayNightCycle>() == null) gameObject.AddComponent<DayNightCycle>(); // the lighting follows the clock
+        GameBootstrap.Ensure<DayNightCycle>(gameObject); // the lighting follows the clock
 
         int saved = PlayerPrefs.GetInt(ModePreference, (int)defaultMode);
         Mode = Enum.IsDefined(typeof(ClockMode), saved) ? (ClockMode)saved : defaultMode;

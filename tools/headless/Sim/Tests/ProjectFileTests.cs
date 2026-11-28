@@ -24,6 +24,18 @@ public static class ProjectFileTests
             T.Check(m.Success && beats.Count >= 3 && problems.Count == 0, Path.GetFileName(file) + " reads cleanly (" + beats.Count + " lines" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : "") + ")");
         }
 
+        T.Section("GameScene has every manager exactly once");
+        var scriptNames = new Dictionary<string, string>();
+        foreach (string meta in Directory.GetFiles(Path.Combine(Root, "Assets/_Project/Scripts"), "*.cs.meta", SearchOption.AllDirectories))
+            scriptNames[Regex.Match(File.ReadAllText(meta), @"guid: ([0-9a-f]{32})").Groups[1].Value] = Path.GetFileName(meta).Replace(".cs.meta", "");
+        string sceneText = File.ReadAllText(Path.Combine(Root, "Assets/_Project/Scenes/GameScene.unity"));
+        var onScene = new Dictionary<string, int>();
+        foreach (Match m in Regex.Matches(sceneText, @"m_Script: \{fileID: 11500000, guid: ([0-9a-f]{32})"))
+            if (scriptNames.TryGetValue(m.Groups[1].Value, out string scriptName)) onScene[scriptName] = onScene.TryGetValue(scriptName, out int c) ? c + 1 : 1;
+        List<string> sceneProblems = GameBootstrap.SceneProblems(type => onScene.TryGetValue(type.Name, out int n) ? n : 0);
+        T.Check(sceneProblems.Count == 0, "the scene file has each manager once" + (sceneProblems.Count > 0 ? ": " + string.Join(" | ", sceneProblems) : ""));
+        T.Check(!onScene.ContainsKey("StoryManager") && !onScene.ContainsKey("QuestManager") && !onScene.ContainsKey("GameSession"), "the code-started services are not also in the scene (that would make two)");
+
         T.Section("Stone");
         string stoneAsset = File.ReadAllText(Path.Combine(Root, "Assets/_Project/Resources/Items/Stone.asset"));
         string stoneGuid = Regex.Match(File.ReadAllText(Path.Combine(Root, "Assets/_Project/Resources/Items/Stone.asset.meta")), @"guid: ([0-9a-f]{32})").Groups[1].Value;

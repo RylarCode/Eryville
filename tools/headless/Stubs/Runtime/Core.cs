@@ -77,6 +77,7 @@ namespace UnityEngine
         public static T FindObjectOfType<T>(bool includeInactive) where T : Object => World.FindObjects<T>(includeInactive).FirstOrDefault();
         public static T[] FindObjectsByType<T>(FindObjectsSortMode sort) where T : Object => World.FindObjects<T>(false).ToArray();
         public static T[] FindObjectsByType<T>(FindObjectsInactive inactive, FindObjectsSortMode sort) where T : Object => World.FindObjects<T>(inactive == FindObjectsInactive.Include).ToArray();
+        public static Object[] FindObjectsByType(System.Type type, FindObjectsInactive inactive, FindObjectsSortMode sort) => World.All.Where(g => !g.destroyed && (inactive == FindObjectsInactive.Include || g.activeInHierarchy)).SelectMany(g => g.components.Where(c => !c.destroyed && type.IsInstanceOfType(c))).Cast<Object>().ToArray();
         public static T[] FindObjectsOfType<T>() where T : Object => World.FindObjects<T>(false).ToArray();
         public static T[] FindObjectsOfType<T>(bool includeInactive) where T : Object => World.FindObjects<T>(includeInactive).ToArray();
     }

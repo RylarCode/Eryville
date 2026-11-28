@@ -35,8 +35,8 @@ public class StoryManager : MonoBehaviour
     public bool IsPlaying => player != null;
     public StoryChapter Playing => player != null ? player.Chapter : null;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
+    // Started by GameBootstrap (see there for how every manager comes to exist)
+    public static void EnsureExists()
     {
         if (Instance != null) return;
         GameObject go = new GameObject("StoryManager");
@@ -54,7 +54,7 @@ public class StoryManager : MonoBehaviour
         Instance = this;
         SetChapters(Resources.LoadAll<StoryChapter>("Story"));
         State.Changed += RaiseChanged;
-        if (GetComponent<ConnectionWatcher>() == null) gameObject.AddComponent<ConnectionWatcher>(); // characters' Connections
+        GameBootstrap.Ensure<ConnectionWatcher>(gameObject); // characters' Connections
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 

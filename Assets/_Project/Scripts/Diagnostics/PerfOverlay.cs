@@ -19,8 +19,8 @@ public class PerfOverlay : MonoBehaviour
 {
     public static PerfOverlay Instance { get; private set; }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
+    // Started by GameBootstrap (see there for how every manager comes to exist)
+    public static void EnsureExists()
     {
         if (!(Application.isEditor || Debug.isDebugBuild)) return;
         if (Instance != null) return;
@@ -67,7 +67,7 @@ public class PerfOverlay : MonoBehaviour
             return;
         }
         Instance = this;
-        stress = gameObject.AddComponent<StressTest>();
+        stress = GameBootstrap.Ensure<StressTest>(gameObject);
         gcAtLastRefresh = GC.CollectionCount(0);
         BuildUi();
         SetExpanded(false);

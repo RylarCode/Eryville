@@ -43,6 +43,7 @@ public static partial class Suites
         ("Check Regions tool", MapTests.CheckRegionsTool),
         ("Map in the story and quests", MapTests.InTheStory),
         ("Stone and costs", MapTests.StoneCosts),
+        ("Managers and bootstrap", MapTests.Bootstrapping),
         ("Saving the Map", MapTests.SavingTheMap),
         ("Project files", ProjectFileTests.Run),
     };

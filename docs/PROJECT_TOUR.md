@@ -29,16 +29,27 @@ A single **Main Camera**. Nothing else is in the scene on purpose: `TitleBootstr
 
 What the game **adds to the canvas by code** (so you will not find these in the Hierarchy until you press Play): the **Book** and its tabs, the **ResourceBar** (Gold / Food / All), the **TopRightButtons** (Settings, Book), the **ResourceDropdown**, the **ToastArea**, the panels `TownPanel`, `RecruitPanel`, `StoryPanel`, `QuestPanel`, `NotificationPanel`, `ConnectionPanel`, `RegionPanel`, `SummaryPanel`, `CheatPanel`, the dialogue box, the reveal pop-up, the Place/Cancel strip, and the character's portrait image.
 
-### Objects that exist without being in any scene
-Made by `[RuntimeInitializeOnLoadMethod]` bootstraps, so they work whichever scene you press Play in:
+### How every manager comes to exist: one rule, one file (`Core/GameBootstrap.cs`)
+
+There are exactly three ways, each with a reason. `GameBootstrap.cs` lists them all and is the place to look.
+
+| Way | For what | Why | List / how to find them |
+|---|---|---|---|
+| **1. In the scene** (GameScene) | Managers that need Inspector data or references to scene objects (the building list, the grid, the camera, the character list) | You can see and edit them | `GameBootstrap.SceneManagers` (16 of them). **Eryville > Check Scene** reports one that is missing or doubled; a test reads `GameScene.unity` itself and checks the same. |
+| **2. Started in code, once, kept across scenes** | Services that need nothing from a scene and must outlive scene changes: **StoryManager**, **QuestManager**, **GameSession**, **PerfOverlay** | They work whichever scene you press Play in and cannot be forgotten in a scene | `GameBootstrap.StartServices` (the only `RuntimeInitializeOnLoadMethod` for them). They must **not** also be in the scene (a test checks). |
+| **3. Added next to their owner** with `GameBootstrap.Ensure<T>(gameObject)` | Small helpers that only make sense beside one manager: CityView, HungerSystem, DayNightCycle, MapRegions, ClearingManager, ConnectionWatcher, TouchCameraControls, StressTest | They need their owner to exist first | Search the code for `Ensure<`; **Cheats > Tools** shows what was added (`GameBootstrap.Describe`). |
+
+**Rule of thumb for something new:** needs Inspector data or scene references → scene (and add it to `SceneManagers`). A global service with no scene needs → add it to `StartServices`. A helper for one manager → `Ensure<T>` in that manager's `Awake`.
+
+### The objects that exist without being in any scene (way 2, plus two special ones)
 
 | Object | Script | When |
 |---|---|---|
-| (not an object) | `BackendSelector.Choose` | Before the first scene: picks the **local** backend, or **Firebase** if `Resources/FirebaseConfig.json` exists. |
-| **StoryManager** (+ **ConnectionWatcher**) | `StoryManager` | After a scene loads. Survives scenes. |
-| **QuestManager** | `QuestManager` | After a scene loads. |
-| **GameSession** | `GameSession` | After a scene loads. Loads the save when GameScene starts, autosaves, catches up on time away. |
-| **PerfOverlay** (+ **StressTest**) | `PerfOverlay` | Editor and Development builds only. The frame-time counter and F3 panel. |
+| (not an object) | `BackendSelector.Choose` (its own `BeforeSceneLoad` hook, it must run before everything else) | Before the first scene: picks the **local** backend, or **Firebase** if `Resources/FirebaseConfig.json` exists. |
+| **StoryManager** (+ **ConnectionWatcher**) | `StoryManager.EnsureExists`, called by `GameBootstrap.StartServices` | After the first scene loads. Survives scenes. |
+| **QuestManager** | `QuestManager.EnsureExists` | Same. |
+| **GameSession** | `GameSession.EnsureExists` | Same. Loads the save when GameScene starts, autosaves, catches up on time away. |
+| **PerfOverlay** (+ **StressTest**) | `PerfOverlay.EnsureExists` | Same, but editor and Development builds only. The frame-time counter and F3 panel. |
 | **SceneTransition** | `SceneTransition` | The first time a fade is needed. |
 | **TitleScreen** | `TitleBootstrap` | Whenever MainMenuScene loads. |
 
@@ -98,9 +109,9 @@ Both Eryville wizards (section 5) put new assets on these lists for you.
 
 1. **Before the first scene:** `BackendSelector.Choose` sets `Backend.Current`.
 2. **MainMenuScene** → `TitleBootstrap` makes the title → click → `SceneTransition` fades and loads GameScene.
-3. **GameScene Awake**: managers set their `Instance`s and add their helper components. `MapGrid` works out the playable size from the background tilemap. `MapRegions` loads `Resources/Regions` (the PNG and Region assets).
+3. **GameScene Awake**: managers set their `Instance`s and add their helper components (way 3: `GameBootstrap.Ensure`). `MapGrid` works out the playable size from the background tilemap. `MapRegions` loads `Resources/Regions` (the PNG and Region assets).
 4. **GameScene Start**: `UIManager.Start` builds everything on the canvas, creates `BookUi`; `UILayout` lays out for landscape or portrait.
-5. **After the scene loads**: `StoryManager`, `QuestManager`, `GameSession` bootstrap. `GameSession` loads the save (`SaveSystem.Load`), which rebuilds buildings, roads, characters, regions, story and quests, then runs **OfflineProgress** (what happened while closed).
+5. **After the first scene loads**: `GameBootstrap.StartServices` starts `StoryManager`, `QuestManager`, `GameSession`, `PerfOverlay` (they are created once and kept). `GameSession` loads the save (`SaveSystem.Load`), which rebuilds buildings, roads, characters, regions, story and quests, then runs **OfflineProgress** (what happened while closed).
 6. **Every frame**: `InputManager.Update` (clicks), `UIManager.Update` (panel refreshes, book animation), `Character.Update`/`CharacterMovement`, `ClearingManager.Update` (clearing progress), `StoryManager.Update`/`QuestManager.Update` (checks), `GameClock` (time of day), `DayNightCycle` (light).
 7. **Every second**: `ResourceManager`'s loop calls `ProduceFor(1)`; `MoodSystem` and `HungerSystem` tick. `ConnectionWatcher` checks twice a second.
 8. **Every new time of day** (`GameClock` raises its `TimeOfDayChanged` event): `CharacterManager` hears it and tells every character to re-apply its schedule; `WageSystem` hears it too and, on Morning, runs `RunPayroll` (pay wages, then the daily loyalty rules).
@@ -179,6 +190,7 @@ All in `Scripts/Editor`; they only run in the editor. They exist so that *adding
 |---|---|---|
 | **Eryville > New Character...** (`NewCharacterWizard`) | A window: name, rarity, "copy settings from" (a template character), animation sprite sheet, small sprite, portrait, face icon, and two ticks ("hireable in this scene", "add to gacha pools"). **Create** makes the CharacterType (copy of the template, new `typeId`), a **CharacterAnimationSet filled from the sheet by frame names** (`walk_down_0`...), a **body scale** that makes the new picture as tall as the template's, shares the template's prefab, and adds the character to `CharacterManager.AllCharacters` and to every gacha pool. | Before this you needed: a prefab per character, a unique id, entries in two lists, and animation frames dragged by hand. |
 | **Eryville > New Building...** (`NewBuildingWizard`) | Same idea for buildings: type, animation set from a sheet (frames `closed_0`, `open_0`, `opening_0`...), a prefab that is a copy of the template's (so it has the same behaviour scripts), a free `typeId`, and its entry in `BuildingPlacer.AllBuildings`. | Same reason. |
+| **Eryville > Check Scene** | Open GameScene and run it: reports a game manager that is missing or in the scene twice (the list is `GameBootstrap.SceneManagers`). | An easy mistake when editing the scene by hand. |
 | **Eryville > Check Characters / Check Buildings** | Lists mistakes (duplicate ids, missing prefab, missing sprite, wrong art style, not on the lists...). | Silent mistakes (a duplicate id corrupts saves) are caught before playing. |
 | **Eryville > New Story Chapter / Check Story** | Makes a chapter asset in `Resources/Story` (finds it automatically); the check parses every script and reports mistakes. | |
 | **Eryville > New Quest / Check Quests** | Quest asset in `Resources/Quests`; the check also compares quests that pay letters with `firebase/functions/src/config.ts`. | The server must know about letter-paying quests. |
@@ -199,6 +211,7 @@ Plain-language rule of thumb: **a new character or building = use the wizard, th
 ### Core (`Scripts/Core`)
 | Script | What it is | Key functions / when |
 |---|---|---|
+| **GameBootstrap** | The one file that says how managers come to exist (section 1). | `StartServices` (Unity calls it once after the first scene loads), `Ensure<T>(host)` (add a helper next to its owner), `SceneProblems(count)` (the check behind Check Scene), `Describe()` (the Cheats > Tools line). Edit the lists `SceneManagers` / `StartServicesNow` when you add a manager. |
 | **GameManager** | Holds `currentGameState` (Normal/Menu...), `worldState`, `SimulationPaused`. Wired to the scene's Save/Load buttons. | `SaveGame/LoadGame` (menu buttons), `LoadMainMenu`, `QuitGame`, `AdvanceTimeOfDay`. |
 | **GameClock** | The time of day. | `SetMode(InGame/RealTime)`, `Advance` (next phase), `SetTime`. Raises the `TimeOfDayChanged` event. Edit: `secondsPerPhase` in the Inspector. |
 | **TimeOfDay / WorldState** | Enums (values are stored in assets: only add at the end). | |
@@ -298,6 +311,8 @@ See section 5.
 | Add a new thing the story can check | `StoryCondition` (enum, `Test`, `Describe`) + `UnityStoryWorld`. |
 | Add a reason mood/loyalty changes | Implement `IMoodRule` / `ILoyaltyRule` and `Add` it. |
 | See whether a change broke anything | `tools/headless/run.sh` (compile + 500 simulation checks), `tools/headless/render.sh` (pictures of the UI). |
+
+**Adding a manager:** decide which of the three ways it is (section 1), put it in `GameBootstrap`'s list, and run **Eryville > Check Scene** (way 1) or press Play and read **Cheats > Tools** (ways 2 and 3).
 
 **Where things are most likely to bite:** `typeId`s (unique, never change), the `AllBuildings`/`AllCharacters` lists, the save version, `config.ts` matching the game, enums stored in assets (only add at the end).
 

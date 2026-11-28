@@ -39,7 +39,7 @@ public class CameraController : MonoBehaviour
         input = new PlayerInputActions();
         cam = Camera.main;
         targetPosition = transform.position;
-        if (GetComponent<TouchCameraControls>() == null) gameObject.AddComponent<TouchCameraControls>(); // drag / pinch on touch screens
+        GameBootstrap.Ensure<TouchCameraControls>(gameObject); // drag / pinch on touch screens
     }
 
     // Moves the view so the world follows the fingers: dragging right by N pixels shows what is N pixels further left
