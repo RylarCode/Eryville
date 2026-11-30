@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Kitchen
   typeId: 11
-  sprite: {fileID: 3345032760514067189, guid: 5668c60d880770a47bc493a8b3fed4ee, type: 3}
+  sprite: {fileID: 979788189861197834, guid: 04e63918f53c4cd58086613b74339972, type: 3}
   goldCost: 60
   woodCost: 40
   size: {x: 2, y: 2}

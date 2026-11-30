@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Mill
   typeId: 7
-  sprite: {fileID: 3345032760514067189, guid: 5668c60d880770a47bc493a8b3fed4ee, type: 3}
+  sprite: {fileID: -747575089018922761, guid: 80f242f554704a3897e681ac46dbbea6, type: 3}
   goldCost: 40
   woodCost: 30
   size: {x: 2, y: 2}

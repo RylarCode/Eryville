@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Granary
   typeId: 12
-  sprite: {fileID: 3345032760514067189, guid: 5668c60d880770a47bc493a8b3fed4ee, type: 3}
+  sprite: {fileID: 132327570763973486, guid: 433ce0d63e6b4964a5e1acd6e4ca1f11, type: 3}
   goldCost: 50
   woodCost: 60
   extraCosts:

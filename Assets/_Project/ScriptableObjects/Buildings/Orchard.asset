@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Orchard
   typeId: 10
-  sprite: {fileID: -6753945329345433839, guid: 4b8b3a123194b4d45a5c5c9b9d0a662c, type: 3}
+  sprite: {fileID: -537809975065834005, guid: 4423c7c576f9410ea9942f5ed01767ca, type: 3}
   goldCost: 40
   woodCost: 30
   size: {x: 3, y: 3}

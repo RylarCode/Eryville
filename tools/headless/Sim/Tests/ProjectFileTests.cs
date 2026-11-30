@@ -36,6 +36,26 @@ public static class ProjectFileTests
         T.Check(sceneProblems.Count == 0, "the scene file has each manager once" + (sceneProblems.Count > 0 ? ": " + string.Join(" | ", sceneProblems) : ""));
         T.Check(!onScene.ContainsKey("StoryManager") && !onScene.ContainsKey("QuestManager") && !onScene.ContainsKey("GameSession"), "the code-started services are not also in the scene (that would make two)");
 
+        T.Section("every building and character has its own picture (or a name box)");
+        foreach (var kind in new[] { ("Buildings", "buildingName"), ("Characters", "displayName") })
+        {
+            var owners = new Dictionary<string, List<string>>();
+            foreach (string file in Directory.GetFiles(Path.Combine(Root, "Assets/_Project/ScriptableObjects/" + kind.Item1), "*.asset"))
+            {
+                string text = File.ReadAllText(file);
+                string who = Regex.Match(text, @"(?m)^  " + kind.Item2 + @": (.+)$").Groups[1].Value.Trim();
+                Match sprite = Regex.Match(text, @"(?m)^  sprite: \{fileID: (-?\d+), guid: ([0-9a-f]{32})");
+                if (!sprite.Success) continue;
+                string key = sprite.Groups[2].Value + ":" + sprite.Groups[1].Value;
+                if (!owners.ContainsKey(key)) owners[key] = new List<string>();
+                owners[key].Add(who);
+            }
+            var shared = owners.Where(o => o.Value.Count > 1).Select(o => string.Join(" + ", o.Value)).ToList();
+            T.Check(shared.Count == 0, kind.Item1 + " do not borrow each other's pictures" + (shared.Count > 0 ? ": " + string.Join("; ", shared) : ""));
+        }
+        foreach (string png in Directory.GetFiles(Path.Combine(Root, "Assets/_Project/Art/Sprites/Placeholders"), "*.png", SearchOption.AllDirectories))
+            T.Check(File.Exists(png + ".meta") && Regex.IsMatch(File.ReadAllText(png + ".meta"), @"(?m)^guid: [0-9a-f]{32}$"), "the name box " + Path.GetFileName(png) + " has its import file");
+
         T.Section("Stone");
         string stoneAsset = File.ReadAllText(Path.Combine(Root, "Assets/_Project/Resources/Items/Stone.asset"));
         string stoneGuid = Regex.Match(File.ReadAllText(Path.Combine(Root, "Assets/_Project/Resources/Items/Stone.asset.meta")), @"guid: ([0-9a-f]{32})").Groups[1].Value;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Fishery
   typeId: 9
-  sprite: {fileID: 3345032760514067189, guid: 5668c60d880770a47bc493a8b3fed4ee, type: 3}
+  sprite: {fileID: 801548848858082064, guid: ebfe806e522e4474a8db0d41d5cf9239, type: 3}
   goldCost: 40
   woodCost: 30
   size: {x: 2, y: 2}

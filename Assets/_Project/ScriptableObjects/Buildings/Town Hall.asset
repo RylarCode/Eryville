@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Town Hall
   typeId: 4
-  sprite: {fileID: -3140177698272573536, guid: ba288b07d0a3ca64895818a6cd1e8f9f, type: 3}
+  sprite: {fileID: -980850120406370319, guid: 63bed59c5f28421f8087d90849ec3775, type: 3}
   goldCost: 0
   woodCost: 0
   size: {x: 5, y: 5}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Tavern
   typeId: 5
-  sprite: {fileID: -3140177698272573536, guid: ba288b07d0a3ca64895818a6cd1e8f9f, type: 3}
+  sprite: {fileID: 168224247601953980, guid: 4af424267023463baf555cd00bfd8a50, type: 3}
   goldCost: 100
   woodCost: 50
   movable: 1

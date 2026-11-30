@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Bakery
   typeId: 8
-  sprite: {fileID: 3345032760514067189, guid: 5668c60d880770a47bc493a8b3fed4ee, type: 3}
+  sprite: {fileID: 530821091056488868, guid: b4fed9df9eae4adc938d2b893aed2501, type: 3}
   goldCost: 60
   woodCost: 40
   size: {x: 2, y: 2}

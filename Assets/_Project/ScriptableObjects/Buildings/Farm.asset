@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: Farm
   typeId: 6
-  sprite: {fileID: -6753945329345433839, guid: 4b8b3a123194b4d45a5c5c9b9d0a662c, type: 3}
+  sprite: {fileID: -235729890328860305, guid: fe7c709346444ec3bc0070283ea34048, type: 3}
   goldCost: 30
   woodCost: 20
   size: {x: 3, y: 3}
