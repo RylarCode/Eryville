@@ -4,6 +4,10 @@ Things built in the cloud (headless tests only, never seen in Unity) that need a
 
 Before starting: pull the branch `first-cleanup`, let Unity import (no restart needed), stop Play mode before scripts recompile. If Unity re-saves any of the hand-written assets, commit those changes.
 
+## 0000. Name-box placeholders (2026-11-30)
+
+- [ ] The Build cards and buildings in the world show a **white box with the building's name** for Town Hall, Tavern, Farm, Orchard, Mill, Bakery, Fishery, Kitchen and Granary (Home, Gold Mine and Lumberyard keep their drawings). Hire cards, recruited characters and the world show a name box for Baker, Farmer, Fisherman and Condo (Firsy keeps her art). The boxes are in `Art/Sprites/Placeholders`; if Unity does not show them, tell Claude (the import files were written by hand). To give something real art, put your sprite on the asset's Sprite field.
+
 ## 000. Manager tidy-up (2026-11-28)
 
 - [ ] Everything still starts as before: title → game, the story's welcome chapter, quests, loading a save (the code-started services now start from one place, `GameBootstrap`).

@@ -161,7 +161,7 @@ Most of the interface is drawn by the game in plain colours (menus, toasts, the 
 | # | Asset | How many | Status |
 |---|---|---|---|
 | 1 | Characters (small sprite, portrait, face, walk sheet) | 6 | Placeholders (Firsy and Condo have sprites; no animations yet) |
-| 2 | Buildings (top-down, or 3/4 with the base on the footprint) | 12 | 3 placeholders (Home, Gold Mine, Lumberyard), the rest plain |
+| 2 | Buildings (top-down, or 3/4 with the base on the footprint) | 12 | 3 placeholders (Home, Gold Mine, Lumberyard); the other 9 are white boxes with their names (`tools/placeholders/make_placeholders.py` makes them; run it after adding a building or character with no art) |
 | 3 | Grass tile, dirt road tile | 2 (plus variants) | Placeholders |
 | 4 | Item icons | 11 | Plain coloured squares |
 | 5 | Region decorations (trees, rocks, debris) | about 20 | Placeholder shapes drawn by code; ready for your pictures |
